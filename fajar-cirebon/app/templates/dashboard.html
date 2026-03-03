@@ -1,0 +1,302 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block page_title %}Dashboard{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item active">Dashboard</li>
+{% endblock %}
+
+{% block content %}
+<!-- Welcome Banner -->
+<div class="welcome-banner mb-4">
+    <div class="d-flex align-items-center justify-content-between">
+        <div>
+            <h4 class="mb-1">Selamat Datang di Sistem Manajemen Redaksi</h4>
+            <p class="mb-0 opacity-75">{{ company.name }} - {{ company.address }}</p>
+        </div>
+        <div class="d-none d-md-block">
+            <img src="/static/images/logo.png" alt="Logo" style="height:60px; opacity:0.8" onerror="this.style.display='none'">
+        </div>
+    </div>
+</div>
+
+<!-- Stats Cards Row 1 -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="stat-card">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div class="card-icon bg-primary-gradient">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+                <span class="badge bg-primary-subtle text-primary">Total</span>
+            </div>
+            <div class="card-value">{{ total_karyawan }}</div>
+            <div class="card-label mt-1">Karyawan</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="stat-card">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div class="card-icon bg-danger-gradient">
+                    <i class="bi bi-newspaper"></i>
+                </div>
+                <span class="badge bg-danger-subtle text-danger">Total</span>
+            </div>
+            <div class="card-value">{{ total_berita }}</div>
+            <div class="card-label mt-1">Berita</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="stat-card">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div class="card-icon bg-success-gradient">
+                    <i class="bi bi-chat-quote-fill"></i>
+                </div>
+                <span class="badge bg-success-subtle text-success">Total</span>
+            </div>
+            <div class="card-value">{{ total_opini }}</div>
+            <div class="card-label mt-1">Opini</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="stat-card">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div class="card-icon bg-warning-gradient">
+                    <i class="bi bi-megaphone-fill"></i>
+                </div>
+                <span class="badge bg-warning-subtle text-warning">Total</span>
+            </div>
+            <div class="card-value">{{ total_iklan }}</div>
+            <div class="card-label mt-1">Iklan</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="stat-card">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div class="card-icon bg-info-gradient">
+                    <i class="bi bi-list-check"></i>
+                </div>
+                <span class="badge bg-info-subtle text-info">Total</span>
+            </div>
+            <div class="card-value">{{ total_listing }}</div>
+            <div class="card-label mt-1">Listing</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="stat-card">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div class="card-icon bg-purple-gradient">
+                    <i class="bi bi-send-fill"></i>
+                </div>
+                <span class="badge bg-secondary-subtle text-secondary">Total</span>
+            </div>
+            <div class="card-value">{{ total_kirim }}</div>
+            <div class="card-label mt-1">Kirim Materi</div>
+        </div>
+    </div>
+</div>
+
+<!-- Honor Summary Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card" style="background: linear-gradient(135deg, #1a3a5c, #2563a8); color: white;">
+            <div class="d-flex align-items-center gap-3">
+                <div style="font-size: 36px;"><i class="bi bi-cash-stack"></i></div>
+                <div>
+                    <div style="font-size: 11px; opacity: 0.8;">Total Honor Berita</div>
+                    <div style="font-size: 20px; font-weight: 700;">
+                        Rp {{ "{:,.0f}".format(total_honor_berita) }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card" style="background: linear-gradient(135deg, #2d6a4f, #40916c); color: white;">
+            <div class="d-flex align-items-center gap-3">
+                <div style="font-size: 36px;"><i class="bi bi-wallet2"></i></div>
+                <div>
+                    <div style="font-size: 11px; opacity: 0.8;">Total Honor Opini</div>
+                    <div style="font-size: 20px; font-weight: 700;">
+                        Rp {{ "{:,.0f}".format(total_honor_opini) }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card" style="background: linear-gradient(135deg, #0077b6, #00b4d8); color: white;">
+            <div class="d-flex align-items-center gap-3">
+                <div style="font-size: 36px;"><i class="bi bi-star-fill"></i></div>
+                <div>
+                    <div style="font-size: 11px; opacity: 0.8;">Total Point Berita</div>
+                    <div style="font-size: 20px; font-weight: 700;">
+                        {{ "{:,.1f}".format(total_point) }} Poin
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Data Tables -->
+<div class="row g-3">
+    <!-- Recent Berita -->
+    <div class="col-lg-6">
+        <div class="content-card">
+            <div class="card-header">
+                <h5><i class="bi bi-newspaper me-2"></i>Berita Terbaru</h5>
+                <a href="/berita" class="btn btn-sm btn-light">Lihat Semua</a>
+            </div>
+            <div class="card-body p-0">
+                {% if recent_berita %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Edisi</th>
+                                <th>Judul</th>
+                                <th>Wartawan</th>
+                                <th>Honor</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for b in recent_berita %}
+                            <tr>
+                                <td><span class="badge bg-primary">{{ b.edisi }}</span></td>
+                                <td style="max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                    {{ b.judul_berita }}
+                                </td>
+                                <td>{{ b.wartawan_rel.nama if b.wartawan_rel else '-' }}</td>
+                                <td><span class="honor-badge">Rp {{ "{:,.0f}".format(b.honor) }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-newspaper"></i>
+                    <p>Belum ada data berita</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Opini -->
+    <div class="col-lg-6">
+        <div class="content-card">
+            <div class="card-header">
+                <h5><i class="bi bi-chat-quote-fill me-2"></i>Opini Terbaru</h5>
+                <a href="/opini" class="btn btn-sm btn-light">Lihat Semua</a>
+            </div>
+            <div class="card-body p-0">
+                {% if recent_opini %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Edisi</th>
+                                <th>Judul</th>
+                                <th>Penulis</th>
+                                <th>Honor</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for o in recent_opini %}
+                            <tr>
+                                <td><span class="badge bg-success">{{ o.edisi }}</span></td>
+                                <td style="max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                    {{ o.judul_artikel }}
+                                </td>
+                                <td>{{ o.penulis_rel.nama if o.penulis_rel else '-' }}</td>
+                                <td><span class="honor-badge">Rp {{ "{:,.0f}".format(o.honor) }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-chat-quote-fill"></i>
+                    <p>Belum ada data opini</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row g-3 mt-1">
+    <div class="col-12">
+        <div class="content-card">
+            <div class="card-header">
+                <h5><i class="bi bi-lightning-fill me-2"></i>Aksi Cepat</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-2">
+                    <div class="col-6 col-md-3 col-lg-2">
+                        <a href="/karyawan" class="btn btn-outline-primary w-100 d-flex flex-column align-items-center py-3">
+                            <i class="bi bi-person-plus-fill fs-4 mb-1"></i>
+                            <small>Tambah Karyawan</small>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-3 col-lg-2">
+                        <a href="/berita" class="btn btn-outline-danger w-100 d-flex flex-column align-items-center py-3">
+                            <i class="bi bi-file-earmark-plus-fill fs-4 mb-1"></i>
+                            <small>Input Berita</small>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-3 col-lg-2">
+                        <a href="/opini" class="btn btn-outline-success w-100 d-flex flex-column align-items-center py-3">
+                            <i class="bi bi-pencil-square fs-4 mb-1"></i>
+                            <small>Input Opini</small>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-3 col-lg-2">
+                        <a href="/iklan" class="btn btn-outline-warning w-100 d-flex flex-column align-items-center py-3">
+                            <i class="bi bi-megaphone fs-4 mb-1"></i>
+                            <small>Input Iklan</small>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-3 col-lg-2">
+                        <a href="/listing" class="btn btn-outline-info w-100 d-flex flex-column align-items-center py-3">
+                            <i class="bi bi-list-ul fs-4 mb-1"></i>
+                            <small>Input Listing</small>
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-3 col-lg-2">
+                        <a href="/print" class="btn btn-outline-secondary w-100 d-flex flex-column align-items-center py-3">
+                            <i class="bi bi-printer fs-4 mb-1"></i>
+                            <small>Cetak Laporan</small>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.welcome-banner {
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary-light));
+    color: white;
+    border-radius: 15px;
+    padding: 25px 30px;
+    box-shadow: var(--card-shadow);
+}
+.welcome-banner h4 {
+    font-weight: 700;
+    font-size: 18px;
+}
+.welcome-banner p {
+    font-size: 13px;
+}
+</style>
+{% endblock %}

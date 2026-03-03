@@ -1,0 +1,62 @@
+{% extends "print_base.html" %}
+
+{% block print_title %}Laporan Opini{% endblock %}
+{% block laporan_title %}LAPORAN OPINI{% endblock %}
+
+{% block periode_text %}
+{% if tanggal_dari and tanggal_sampai %}
+Periode: {{ tanggal_dari }} s/d {{ tanggal_sampai }}
+{% elif tanggal_dari %}
+Dari Tanggal: {{ tanggal_dari }}
+{% elif tanggal_sampai %}
+Sampai Tanggal: {{ tanggal_sampai }}
+{% else %}
+Semua Data
+{% endif %}
+{% endblock %}
+
+{% block print_content %}
+{% if opini_list %}
+<table class="laporan-table">
+    <thead>
+        <tr>
+            <th width="30">No</th>
+            <th width="60">Edisi</th>
+            <th width="80">Tanggal</th>
+            <th width="40">Hal</th>
+            <th width="60">Kode</th>
+            <th>Judul Artikel</th>
+            <th width="120">Penulis</th>
+            <th width="90">Honor</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for o in opini_list %}
+        <tr>
+            <td style="text-align:center">{{ loop.index }}</td>
+            <td style="text-align:center">{{ o.edisi }}</td>
+            <td style="text-align:center">{{ o.tanggal.strftime('%d/%m/%Y') if o.tanggal else '-' }}</td>
+            <td style="text-align:center">{{ o.hal or '-' }}</td>
+            <td style="text-align:center">{{ o.kode_rel.kode if o.kode_rel else '-' }}</td>
+            <td>{{ o.judul_artikel }}</td>
+            <td>{{ o.penulis_rel.nama if o.penulis_rel else '-' }}</td>
+            <td style="text-align:right">Rp {{ "{:,.0f}".format(o.honor) }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="7" style="text-align:right; font-weight:bold;">TOTAL HONOR:</td>
+            <td style="text-align:right; font-weight:bold;">Rp {{ "{:,.0f}".format(opini_list | sum(attribute='honor')) }}</td>
+        </tr>
+    </tfoot>
+</table>
+<div style="margin-top: 10px; font-size: 10px; color: #555;">
+    Total Data: {{ opini_list|length }} opini
+</div>
+{% else %}
+<div style="text-align: center; padding: 30px; color: #888;">
+    Tidak ada data opini untuk periode yang dipilih.
+</div>
+{% endif %}
+{% endblock %}

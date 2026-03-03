@@ -1,0 +1,56 @@
+{% extends "print_base.html" %}
+
+{% block print_title %}Laporan Listing{% endblock %}
+{% block laporan_title %}LAPORAN LISTING{% endblock %}
+
+{% block periode_text %}
+{% if tanggal_dari and tanggal_sampai %}
+Periode: {{ tanggal_dari }} s/d {{ tanggal_sampai }}
+{% elif tanggal_dari %}
+Dari Tanggal: {{ tanggal_dari }}
+{% elif tanggal_sampai %}
+Sampai Tanggal: {{ tanggal_sampai }}
+{% else %}
+Semua Data
+{% endif %}
+{% endblock %}
+
+{% block print_content %}
+{% if listing_list %}
+<table class="laporan-table">
+    <thead>
+        <tr>
+            <th width="30">No</th>
+            <th width="90">Tanggal</th>
+            <th width="150">Wartawan</th>
+            <th>Judul Berita</th>
+            <th width="70">Waktu</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for l in listing_list %}
+        <tr>
+            <td style="text-align:center">{{ loop.index }}</td>
+            <td style="text-align:center">{{ l.tanggal.strftime('%d/%m/%Y') if l.tanggal else '-' }}</td>
+            <td>{{ l.wartawan_rel.nama if l.wartawan_rel else '-' }}</td>
+            <td>{{ l.judul_berita }}</td>
+            <td style="text-align:center">{{ l.waktu.strftime('%H:%M') if l.waktu else '-' }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="4" style="text-align:right; font-weight:bold;">TOTAL DATA:</td>
+            <td style="font-weight:bold;">{{ listing_list|length }} listing</td>
+        </tr>
+    </tfoot>
+</table>
+<div style="margin-top: 10px; font-size: 10px; color: #555;">
+    Total Data: {{ listing_list|length }} listing
+</div>
+{% else %}
+<div style="text-align: center; padding: 30px; color: #888;">
+    Tidak ada data listing untuk periode yang dipilih.
+</div>
+{% endif %}
+{% endblock %}

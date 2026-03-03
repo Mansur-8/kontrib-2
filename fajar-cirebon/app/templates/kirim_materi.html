@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}Kirim Materi{% endblock %}
+{% block page_title %}Kirim Materi{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item active">Kirim Materi</li>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+    <!-- Form Input Kirim Materi -->
+    <div class="col-lg-4">
+        <div class="content-card">
+            <div class="card-header">
+                <h5><i class="bi bi-send-fill me-2"></i>Input Kirim Materi</h5>
+            </div>
+            <div class="card-body">
+                <form action="/kirim-materi/tambah" method="post">
+                    <div class="mb-3">
+                        <label class="form-label">Tanggal <span class="text-danger">*</span></label>
+                        <input type="date" name="tanggal" class="form-control" required id="kirim_tanggal">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Waktu Selesai</label>
+                        <input type="time" name="waktu_selesai" class="form-control">
+                        <div class="form-text">Waktu selesai pengerjaan materi</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Waktu Kirim</label>
+                        <input type="time" name="waktu_kirim" class="form-control">
+                        <div class="form-text">Waktu pengiriman materi</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Keterangan <span class="text-danger">*</span></label>
+                        <select name="keterangan" class="form-select" required>
+                            <option value="">-- Pilih Status --</option>
+                            <option value="Cetak">Cetak</option>
+                            <option value="Tidak Cetak">Tidak Cetak</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-save me-2"></i>Simpan
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabel Kirim Materi -->
+    <div class="col-lg-8">
+        <div class="content-card">
+            <div class="card-header">
+                <h5><i class="bi bi-table me-2"></i>Daftar Kirim Materi ({{ kirim_list|length }})</h5>
+                <div class="d-flex gap-2">
+                    <div class="search-box">
+                        <i class="bi bi-search"></i>
+                        <input type="text" class="form-control form-control-sm table-search" data-table="tbl-kirim" placeholder="Cari...">
+                    </div>
+                    <a href="/print/kirim-materi" target="_blank" class="btn btn-sm btn-outline-light">
+                        <i class="bi bi-printer me-1"></i>Print
+                    </a>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                {% if kirim_list %}
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped mb-0" id="tbl-kirim">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Tanggal</th>
+                                <th>Waktu Selesai</th>
+                                <th>Waktu Kirim</th>
+                                <th>Keterangan</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for k in kirim_list %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>{{ k.tanggal.strftime('%d/%m/%Y') if k.tanggal else '-' }}</td>
+                                <td>
+                                    {% if k.waktu_selesai %}
+                                    <span class="badge bg-secondary">
+                                        <i class="bi bi-clock me-1"></i>{{ k.waktu_selesai.strftime('%H:%M') }}
+                                    </span>
+                                    {% else %}-{% endif %}
+                                </td>
+                                <td>
+                                    {% if k.waktu_kirim %}
+                                    <span class="badge bg-info text-dark">
+                                        <i class="bi bi-send me-1"></i>{{ k.waktu_kirim.strftime('%H:%M') }}
+                                    </span>
+                                    {% else %}-{% endif %}
+                                </td>
+                                <td>
+                                    {% if k.keterangan == 'Cetak' %}
+                                    <span class="badge bg-success">
+                                        <i class="bi bi-printer me-1"></i>{{ k.keterangan }}
+                                    </span>
+                                    {% else %}
+                                    <span class="badge bg-danger">
+                                        <i class="bi bi-x-circle me-1"></i>{{ k.keterangan }}
+                                    </span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <form action="/kirim-materi/{{ k.id }}/hapus" method="post" class="d-inline">
+                                        <button type="button" class="btn btn-action btn-danger btn-delete" data-name="data kirim materi ini" data-bs-toggle="tooltip" title="Hapus">
+                                            <i class="bi bi-trash-fill"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-send"></i>
+                    <p>Belum ada data kirim materi. Mulai input!</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+window.addEventListener('load', function() {
+    const tanggalField = document.getElementById('kirim_tanggal');
+    if (!tanggalField.value) {
+        tanggalField.value = new Date().toISOString().split('T')[0];
+    }
+});
+</script>
+{% endblock %}

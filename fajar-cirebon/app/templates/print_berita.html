@@ -1,0 +1,66 @@
+{% extends "print_base.html" %}
+
+{% block print_title %}Laporan Berita{% endblock %}
+
+{% block laporan_title %}LAPORAN BERITA{% endblock %}
+
+{% block periode_text %}
+{% if tanggal_dari and tanggal_sampai %}
+Periode: {{ tanggal_dari }} s/d {{ tanggal_sampai }}
+{% elif tanggal_dari %}
+Dari Tanggal: {{ tanggal_dari }}
+{% elif tanggal_sampai %}
+Sampai Tanggal: {{ tanggal_sampai }}
+{% else %}
+Semua Data
+{% endif %}
+{% endblock %}
+
+{% block print_content %}
+{% if berita_list %}
+<table class="laporan-table">
+    <thead>
+        <tr>
+            <th width="30">No</th>
+            <th width="60">Edisi</th>
+            <th width="80">Tanggal</th>
+            <th width="40">Hal</th>
+            <th width="60">Kode</th>
+            <th>Judul Berita</th>
+            <th width="120">Wartawan</th>
+            <th width="90">Honor</th>
+            <th width="50">Point</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for b in berita_list %}
+        <tr>
+            <td style="text-align:center">{{ loop.index }}</td>
+            <td style="text-align:center">{{ b.edisi }}</td>
+            <td style="text-align:center">{{ b.tanggal.strftime('%d/%m/%Y') if b.tanggal else '-' }}</td>
+            <td style="text-align:center">{{ b.hal or '-' }}</td>
+            <td style="text-align:center">{{ b.kode_rel.kode if b.kode_rel else '-' }}</td>
+            <td>{{ b.judul_berita }}</td>
+            <td>{{ b.wartawan_rel.nama if b.wartawan_rel else '-' }}</td>
+            <td style="text-align:right">Rp {{ "{:,.0f}".format(b.honor) }}</td>
+            <td style="text-align:center">{{ b.point }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="7" style="text-align:right; font-weight:bold;">TOTAL:</td>
+            <td style="text-align:right; font-weight:bold;">Rp {{ "{:,.0f}".format(berita_list | sum(attribute='honor')) }}</td>
+            <td style="text-align:center; font-weight:bold;">{{ berita_list | sum(attribute='point') }}</td>
+        </tr>
+    </tfoot>
+</table>
+<div style="margin-top: 10px; font-size: 10px; color: #555;">
+    Total Data: {{ berita_list|length }} berita
+</div>
+{% else %}
+<div style="text-align: center; padding: 30px; color: #888;">
+    Tidak ada data berita untuk periode yang dipilih.
+</div>
+{% endif %}
+{% endblock %}

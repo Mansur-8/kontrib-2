@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}Kode{% endblock %}
+{% block page_title %}Data Kode{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item active">Kode</li>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+    <!-- Form Tambah Kode -->
+    <div class="col-lg-4">
+        <div class="content-card">
+            <div class="card-header">
+                <h5><i class="bi bi-tag-fill me-2"></i>Tambah Kode</h5>
+            </div>
+            <div class="card-body">
+                <form action="/kode/tambah" method="post">
+                    <div class="mb-3">
+                        <label class="form-label">Kode <span class="text-danger">*</span></label>
+                        <input type="text" name="kode" class="form-control" required placeholder="Contoh: BHL1, B5K1">
+                        <div class="form-text">Kode berita: BHL1, B5K1, B4K1, B3K1, B2K1</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Keterangan</label>
+                        <input type="text" name="keterangan" class="form-control" placeholder="Deskripsi kode">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Honor (Rp)</label>
+                        <div class="input-group">
+                            <span class="input-group-text">Rp</span>
+                            <input type="number" name="honor" class="form-control" value="0" min="0" step="1000">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Point</label>
+                        <input type="number" name="point" class="form-control" value="0" min="0" step="0.5">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-save me-2"></i>Simpan Kode
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Info Kode Standar -->
+        <div class="content-card mt-3">
+            <div class="card-header">
+                <h5><i class="bi bi-info-circle me-2"></i>Kode Standar</h5>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-sm mb-0">
+                    <thead>
+                        <tr>
+                            <th>Kode</th>
+                            <th>Keterangan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><span class="badge bg-primary">BHL1</span></td><td>Berita Halaman 1</td></tr>
+                        <tr><td><span class="badge bg-info">B5K1</span></td><td>Berita 5 Kolom</td></tr>
+                        <tr><td><span class="badge bg-success">B4K1</span></td><td>Berita 4 Kolom</td></tr>
+                        <tr><td><span class="badge bg-warning text-dark">B3K1</span></td><td>Berita 3 Kolom</td></tr>
+                        <tr><td><span class="badge bg-secondary">B2K1</span></td><td>Berita 2 Kolom</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Daftar Kode -->
+    <div class="col-lg-8">
+        <div class="content-card">
+            <div class="card-header">
+                <h5><i class="bi bi-tags-fill me-2"></i>Daftar Kode ({{ kode_list|length }})</h5>
+            </div>
+            <div class="card-body p-0">
+                {% if kode_list %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Kode</th>
+                                <th>Keterangan</th>
+                                <th>Honor</th>
+                                <th>Point</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for k in kode_list %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td><span class="badge bg-primary fs-6">{{ k.kode }}</span></td>
+                                <td>{{ k.keterangan or '-' }}</td>
+                                <td><span class="honor-badge">Rp {{ "{:,.0f}".format(k.honor) }}</span></td>
+                                <td><span class="point-badge">{{ k.point }}</span></td>
+                                <td>
+                                    <div class="d-flex gap-1">
+                                        <button class="btn btn-action btn-warning" 
+                                                onclick="openEditKode({{ k.id }}, '{{ k.kode }}', '{{ k.keterangan or '' }}', {{ k.honor }}, {{ k.point }})"
+                                                data-bs-toggle="tooltip" title="Edit">
+                                            <i class="bi bi-pencil-fill"></i>
+                                        </button>
+                                        <form action="/kode/{{ k.id }}/hapus" method="post" class="d-inline">
+                                            <button type="button" class="btn btn-action btn-danger btn-delete" data-name="kode {{ k.kode }}" data-bs-toggle="tooltip" title="Hapus">
+                                                <i class="bi bi-trash-fill"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-tags"></i>
+                    <p>Belum ada data kode. Tambahkan kode pertama!</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Edit Kode -->
+<div class="modal fade" id="editKodeModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-pencil-fill me-2"></i>Edit Kode</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editKodeForm" method="post">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Kode <span class="text-danger">*</span></label>
+                        <input type="text" name="kode" id="edit_kode" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Keterangan</label>
+                        <input type="text" name="keterangan" id="edit_keterangan" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Honor (Rp)</label>
+                        <div class="input-group">
+                            <span class="input-group-text">Rp</span>
+                            <input type="number" name="honor" id="edit_honor" class="form-control" min="0" step="1000">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Point</label>
+                        <input type="number" name="point" id="edit_point" class="form-control" min="0" step="0.5">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-2"></i>Simpan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function openEditKode(id, kode, keterangan, honor, point) {
+    document.getElementById('editKodeForm').action = `/kode/${id}/edit`;
+    document.getElementById('edit_kode').value = kode;
+    document.getElementById('edit_keterangan').value = keterangan;
+    document.getElementById('edit_honor').value = honor;
+    document.getElementById('edit_point').value = point;
+    new bootstrap.Modal(document.getElementById('editKodeModal')).show();
+}
+</script>
+{% endblock %}

@@ -85,3 +85,4 @@ export async function GET() {
 | Date | Changes |
 |------|---------|
 | Initial | Template created with base setup |
+| 2026-03-03 | Built complete editorial management system (Manajemen Redaksi) for HU. Fajar Cirebon in `fajar-cirebon/` directory using Python FastAPI + Jinja2 + Bootstrap 5 + SQLAlchemy |

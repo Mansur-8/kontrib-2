@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Iklan{% endblock %}
+{% block page_title %}Data Iklan{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item active">Iklan</li>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+    <!-- Form Input Iklan -->
+    <div class="col-lg-4">
+        <div class="content-card">
+            <div class="card-header">
+                <h5><i class="bi bi-megaphone-fill me-2"></i>Input Iklan</h5>
+            </div>
+            <div class="card-body">
+                <form action="/iklan/tambah" method="post">
+                    <div class="mb-3">
+                        <label class="form-label">Tanggal <span class="text-danger">*</span></label>
+                        <input type="date" name="tanggal" class="form-control" required id="iklan_tanggal">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Wartawan <span class="text-danger">*</span></label>
+                        <select name="wartawan_id" class="form-select" required>
+                            <option value="">-- Pilih Wartawan --</option>
+                            {% for k in karyawan_list %}
+                            <option value="{{ k.id }}">{{ k.nama }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Jenis Iklan <span class="text-danger">*</span></label>
+                        <select name="jenis_iklan" class="form-select" required>
+                            <option value="">-- Pilih Jenis --</option>
+                            <option value="ADV">ADV (Advertorial)</option>
+                            <option value="Iklan">Iklan</option>
+                            <option value="Oplah">Oplah</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Ukuran</label>
+                        <input type="text" name="ukuran" class="form-control" placeholder="Contoh: 1/4 Halaman, Full Page">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-save me-2"></i>Simpan Iklan
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabel Iklan -->
+    <div class="col-lg-8">
+        <div class="content-card">
+            <div class="card-header">
+                <h5><i class="bi bi-table me-2"></i>Daftar Iklan ({{ iklan_list|length }})</h5>
+                <div class="d-flex gap-2">
+                    <div class="search-box">
+                        <i class="bi bi-search"></i>
+                        <input type="text" class="form-control form-control-sm table-search" data-table="tbl-iklan" placeholder="Cari...">
+                    </div>
+                    <a href="/print/iklan" target="_blank" class="btn btn-sm btn-outline-light">
+                        <i class="bi bi-printer me-1"></i>Print
+                    </a>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                {% if iklan_list %}
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped mb-0" id="tbl-iklan">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Tanggal</th>
+                                <th>Wartawan</th>
+                                <th>Jenis Iklan</th>
+                                <th>Ukuran</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for i in iklan_list %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>{{ i.tanggal.strftime('%d/%m/%Y') if i.tanggal else '-' }}</td>
+                                <td>{{ i.wartawan_rel.nama if i.wartawan_rel else '-' }}</td>
+                                <td>
+                                    {% if i.jenis_iklan == 'ADV' %}
+                                    <span class="badge bg-primary">{{ i.jenis_iklan }}</span>
+                                    {% elif i.jenis_iklan == 'Iklan' %}
+                                    <span class="badge bg-warning text-dark">{{ i.jenis_iklan }}</span>
+                                    {% else %}
+                                    <span class="badge bg-success">{{ i.jenis_iklan }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ i.ukuran or '-' }}</td>
+                                <td>
+                                    <form action="/iklan/{{ i.id }}/hapus" method="post" class="d-inline">
+                                        <button type="button" class="btn btn-action btn-danger btn-delete" data-name="iklan ini" data-bs-toggle="tooltip" title="Hapus">
+                                            <i class="bi bi-trash-fill"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-megaphone"></i>
+                    <p>Belum ada data iklan. Mulai input iklan!</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+window.addEventListener('load', function() {
+    const tanggalField = document.getElementById('iklan_tanggal');
+    if (!tanggalField.value) {
+        tanggalField.value = new Date().toISOString().split('T')[0];
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block print_title %}Laporan{% endblock %} - HU. Fajar Cirebon</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a3a5c;
+            --primary-light: #2563a8;
+            --secondary: #e63946;
+        }
+        
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 12px;
+            color: #000;
+            background: white;
+        }
+        
+        .print-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* KOP SURAT */
+        .kop-surat {
+            border-bottom: 3px double #000;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .kop-logo {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+        }
+        
+        .kop-logo-placeholder {
+            width: 80px;
+            height: 80px;
+            border: 2px solid var(--primary);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 20px;
+            color: var(--primary);
+            font-family: Arial, sans-serif;
+        }
+        
+        .kop-nama {
+            font-size: 24px;
+            font-weight: 900;
+            color: var(--primary);
+            font-family: Arial, sans-serif;
+            letter-spacing: 1px;
+        }
+        
+        .kop-tagline {
+            font-size: 11px;
+            color: #555;
+            font-style: italic;
+        }
+        
+        .kop-info {
+            font-size: 10px;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        /* JUDUL LAPORAN */
+        .laporan-title {
+            text-align: center;
+            margin: 15px 0;
+        }
+        
+        .laporan-title h3 {
+            font-size: 16px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--primary);
+            font-family: Arial, sans-serif;
+            margin: 0;
+        }
+        
+        .laporan-title .periode {
+            font-size: 11px;
+            color: #555;
+            margin-top: 3px;
+        }
+        
+        .laporan-divider {
+            border: none;
+            border-top: 1px solid #000;
+            margin: 8px 0;
+        }
+        
+        /* TABLE */
+        .laporan-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+        }
+        
+        .laporan-table th {
+            background-color: var(--primary) !important;
+            color: white !important;
+            padding: 6px 8px;
+            text-align: center;
+            border: 1px solid #333;
+            font-family: Arial, sans-serif;
+            font-size: 11px;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        
+        .laporan-table td {
+            padding: 5px 8px;
+            border: 1px solid #ccc;
+            vertical-align: top;
+        }
+        
+        .laporan-table tbody tr:nth-child(even) {
+            background-color: #f5f5f5;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        
+        .laporan-table tfoot td {
+            background-color: #e8e8e8 !important;
+            font-weight: bold;
+            border: 1px solid #333;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        
+        /* TANDA TANGAN */
+        .ttd-section {
+            margin-top: 30px;
+        }
+        
+        .ttd-box {
+            text-align: center;
+        }
+        
+        .ttd-box .ttd-title {
+            font-size: 11px;
+            margin-bottom: 50px;
+        }
+        
+        .ttd-box .ttd-name {
+            font-size: 12px;
+            font-weight: bold;
+            border-top: 1px solid #000;
+            padding-top: 3px;
+        }
+        
+        .ttd-box .ttd-jabatan {
+            font-size: 10px;
+            color: #555;
+        }
+        
+        /* PRINT CONTROLS */
+        .print-controls {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            z-index: 1000;
+            display: flex;
+            gap: 8px;
+        }
+        
+        @media print {
+            .print-controls { display: none !important; }
+            body { margin: 0; padding: 0; }
+            .print-container { padding: 10px; max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Print Controls -->
+    <div class="print-controls no-print">
+        <button onclick="window.print()" class="btn btn-primary btn-sm">
+            <i class="bi bi-printer me-1"></i>Cetak
+        </button>
+        <button onclick="window.close()" class="btn btn-secondary btn-sm">
+            <i class="bi bi-x me-1"></i>Tutup
+        </button>
+    </div>
+
+    <div class="print-container">
+        <!-- KOP SURAT -->
+        <div class="kop-surat">
+            <table width="100%">
+                <tr>
+                    <td width="90" valign="middle">
+                        <img src="/static/images/logo.svg" class="kop-logo" alt="Logo"
+                             onerror="this.style.display='none'; document.getElementById('kop-placeholder').style.display='flex'">
+                        <div id="kop-placeholder" class="kop-logo-placeholder" style="display:none">FC</div>
+                    </td>
+                    <td valign="middle" style="padding-left: 15px;">
+                        <div class="kop-nama">HU. FAJAR CIREBON</div>
+                        <div class="kop-tagline">Harian Umum Fajar Cirebon</div>
+                        <div class="kop-info">
+                            Jl. Pangeran Cakrabuana No.03 Cirebon &nbsp;|&nbsp; 
+                            Telp: (0231) 8492182 &nbsp;|&nbsp; 
+                            Email: redaksi.fajarcirebon@gmail.com
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- JUDUL LAPORAN -->
+        <div class="laporan-title">
+            <h3>{% block laporan_title %}LAPORAN{% endblock %}</h3>
+            <div class="periode">
+                {% block periode_text %}{% endblock %}
+            </div>
+        </div>
+        <hr class="laporan-divider">
+
+        <!-- CONTENT -->
+        {% block print_content %}{% endblock %}
+
+        <!-- TANDA TANGAN -->
+        <div class="ttd-section">
+            <div class="row">
+                <div class="col-8"></div>
+                <div class="col-4">
+                    <div class="ttd-box">
+                        <div class="ttd-title">Cirebon, {{ print_date }}</div>
+                        <div class="ttd-name">Pemimpin Redaksi</div>
+                        <div class="ttd-jabatan">HU. Fajar Cirebon</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

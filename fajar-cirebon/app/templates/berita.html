@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}Berita{% endblock %}
+{% block page_title %}Data Berita{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item active">Berita</li>
+{% endblock %}
+
+{% block content %}
+<!-- Form Input Berita -->
+<div class="content-card mb-3">
+    <div class="card-header">
+        <h5><i class="bi bi-newspaper me-2"></i>Input Berita</h5>
+        <small class="text-white-50">Edisi, Tanggal, Hal, dan Kode akan tetap tersimpan setelah input</small>
+    </div>
+    <div class="card-body">
+        <form action="/berita/tambah" method="post" id="formBerita">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-2">
+                    <label class="form-label">Edisi <span class="text-danger">*</span></label>
+                    <input type="text" name="edisi" id="field_edisi" class="form-control" required 
+                           placeholder="No. Edisi" value="{{ request.query_params.get('edisi', '') }}">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Tanggal <span class="text-danger">*</span></label>
+                    <input type="date" name="tanggal" id="field_tanggal" class="form-control" required
+                           value="{{ request.query_params.get('tanggal', '') }}">
+                </div>
+                <div class="col-md-1">
+                    <label class="form-label">Hal</label>
+                    <input type="text" name="hal" id="field_hal" class="form-control" 
+                           placeholder="Hal" value="{{ request.query_params.get('hal', '') }}">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Kode <span class="text-danger">*</span></label>
+                    <select name="kode_id" id="field_kode" class="form-select" required>
+                        <option value="">-- Pilih Kode --</option>
+                        {% for k in kode_list %}
+                        <option value="{{ k.id }}" 
+                                data-honor="{{ k.honor }}" 
+                                data-point="{{ k.point }}"
+                                {% if request.query_params.get('kode_id') == k.id|string %}selected{% endif %}>
+                            {{ k.kode }} - {{ k.keterangan or '' }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Judul Berita <span class="text-danger">*</span></label>
+                    <input type="text" name="judul_berita" class="form-control" required placeholder="Judul berita">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Wartawan <span class="text-danger">*</span></label>
+                    <select name="wartawan_id" class="form-select" required>
+                        <option value="">-- Pilih --</option>
+                        {% for k in karyawan_list %}
+                        <option value="{{ k.id }}">{{ k.nama }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-12 d-flex align-items-center gap-3">
+                    <!-- Honor & Point Preview -->
+                    <div class="d-flex gap-2 align-items-center">
+                        <span class="text-muted small">Honor:</span>
+                        <span class="honor-badge" id="honor_display">Rp 0</span>
+                        <span class="text-muted small ms-2">Point:</span>
+                        <span class="point-badge" id="point_display">0</span>
+                    </div>
+                    <button type="submit" class="btn btn-primary ms-auto">
+                        <i class="bi bi-save me-2"></i>Simpan Berita
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Tabel Berita -->
+<div class="content-card">
+    <div class="card-header">
+        <h5><i class="bi bi-table me-2"></i>Daftar Berita ({{ berita_list|length }})</h5>
+        <div class="d-flex gap-2">
+            <div class="search-box">
+                <i class="bi bi-search"></i>
+                <input type="text" class="form-control form-control-sm table-search" data-table="tbl-berita" placeholder="Cari...">
+            </div>
+            <a href="/print/berita" target="_blank" class="btn btn-sm btn-outline-light">
+                <i class="bi bi-printer me-1"></i>Print
+            </a>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        {% if berita_list %}
+        <div class="table-responsive">
+            <table class="table table-hover table-striped mb-0" id="tbl-berita">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Edisi</th>
+                        <th>Tanggal</th>
+                        <th>Hal</th>
+                        <th>Kode</th>
+                        <th>Judul Berita</th>
+                        <th>Wartawan</th>
+                        <th>Honor</th>
+                        <th>Point</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in berita_list %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td><span class="badge bg-primary">{{ b.edisi }}</span></td>
+                        <td>{{ b.tanggal.strftime('%d/%m/%Y') if b.tanggal else '-' }}</td>
+                        <td>{{ b.hal or '-' }}</td>
+                        <td>
+                            {% if b.kode_rel %}
+                            <span class="badge bg-info text-dark">{{ b.kode_rel.kode }}</span>
+                            {% else %}-{% endif %}
+                        </td>
+                        <td style="max-width: 250px;">
+                            <div class="text-truncate" title="{{ b.judul_berita }}">{{ b.judul_berita }}</div>
+                        </td>
+                        <td>{{ b.wartawan_rel.nama if b.wartawan_rel else '-' }}</td>
+                        <td><span class="honor-badge">Rp {{ "{:,.0f}".format(b.honor) }}</span></td>
+                        <td><span class="point-badge">{{ b.point }}</span></td>
+                        <td>
+                            <form action="/berita/{{ b.id }}/hapus" method="post" class="d-inline">
+                                <button type="button" class="btn btn-action btn-danger btn-delete" data-name="berita ini" data-bs-toggle="tooltip" title="Hapus">
+                                    <i class="bi bi-trash-fill"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr class="table-dark">
+                        <td colspan="7" class="text-end fw-bold">Total:</td>
+                        <td><span class="honor-badge">Rp {{ "{:,.0f}".format(berita_list | sum(attribute='honor')) }}</span></td>
+                        <td><span class="point-badge">{{ berita_list | sum(attribute='point') }}</span></td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="bi bi-newspaper"></i>
+            <p>Belum ada data berita. Mulai input berita!</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Auto-fill honor & point when kode is selected
+document.getElementById('field_kode').addEventListener('change', function() {
+    const selected = this.options[this.selectedIndex];
+    const honor = selected.dataset.honor || 0;
+    const point = selected.dataset.point || 0;
+    
+    document.getElementById('honor_display').textContent = 'Rp ' + parseFloat(honor).toLocaleString('id-ID');
+    document.getElementById('point_display').textContent = point;
+});
+
+// Trigger on page load if kode is pre-selected
+window.addEventListener('load', function() {
+    const kodeSelect = document.getElementById('field_kode');
+    if (kodeSelect.value) {
+        kodeSelect.dispatchEvent(new Event('change'));
+    }
+    
+    // Set today's date if empty
+    const tanggalField = document.getElementById('field_tanggal');
+    if (!tanggalField.value) {
+        tanggalField.value = new Date().toISOString().split('T')[0];
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}Print Laporan{% endblock %}
+{% block page_title %}Print Laporan{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item active">Print</li>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+    <div class="col-12">
+        <div class="content-card">
+            <div class="card-header">
+                <h5><i class="bi bi-printer-fill me-2"></i>Cetak Laporan</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-4">Pilih jenis laporan yang ingin dicetak. Anda dapat memfilter berdasarkan rentang tanggal.</p>
+                
+                <div class="row g-3">
+                    <!-- Laporan Berita -->
+                    <div class="col-md-6 col-lg-4">
+                        <div class="print-card">
+                            <div class="print-card-icon bg-danger-gradient">
+                                <i class="bi bi-newspaper"></i>
+                            </div>
+                            <h6>Laporan Berita</h6>
+                            <p class="text-muted small">Cetak daftar berita dengan detail edisi, tanggal, kode, wartawan, honor dan point</p>
+                            <form action="/print/berita" method="get" target="_blank">
+                                <div class="row g-2 mb-2">
+                                    <div class="col-6">
+                                        <label class="form-label small">Dari Tanggal</label>
+                                        <input type="date" name="tanggal_dari" class="form-control form-control-sm">
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label small">Sampai Tanggal</label>
+                                        <input type="date" name="tanggal_sampai" class="form-control form-control-sm">
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-danger w-100">
+                                    <i class="bi bi-printer me-2"></i>Cetak Laporan Berita
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Laporan Opini -->
+                    <div class="col-md-6 col-lg-4">
+                        <div class="print-card">
+                            <div class="print-card-icon bg-success-gradient">
+                                <i class="bi bi-chat-quote-fill"></i>
+                            </div>
+                            <h6>Laporan Opini</h6>
+                            <p class="text-muted small">Cetak daftar opini dengan detail edisi, tanggal, kode, penulis dan honor</p>
+                            <form action="/print/opini" method="get" target="_blank">
+                                <div class="row g-2 mb-2">
+                                    <div class="col-6">
+                                        <label class="form-label small">Dari Tanggal</label>
+                                        <input type="date" name="tanggal_dari" class="form-control form-control-sm">
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label small">Sampai Tanggal</label>
+                                        <input type="date" name="tanggal_sampai" class="form-control form-control-sm">
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-success w-100">
+                                    <i class="bi bi-printer me-2"></i>Cetak Laporan Opini
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Laporan Iklan -->
+                    <div class="col-md-6 col-lg-4">
+                        <div class="print-card">
+                            <div class="print-card-icon bg-warning-gradient">
+                                <i class="bi bi-megaphone-fill"></i>
+                            </div>
+                            <h6>Laporan Iklan</h6>
+                            <p class="text-muted small">Cetak daftar iklan dengan detail tanggal, wartawan, jenis iklan dan ukuran</p>
+                            <form action="/print/iklan" method="get" target="_blank">
+                                <div class="row g-2 mb-2">
+                                    <div class="col-6">
+                                        <label class="form-label small">Dari Tanggal</label>
+                                        <input type="date" name="tanggal_dari" class="form-control form-control-sm">
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label small">Sampai Tanggal</label>
+                                        <input type="date" name="tanggal_sampai" class="form-control form-control-sm">
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-warning w-100">
+                                    <i class="bi bi-printer me-2"></i>Cetak Laporan Iklan
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Laporan Listing -->
+                    <div class="col-md-6 col-lg-4">
+                        <div class="print-card">
+                            <div class="print-card-icon bg-info-gradient">
+                                <i class="bi bi-list-check"></i>
+                            </div>
+                            <h6>Laporan Listing</h6>
+                            <p class="text-muted small">Cetak daftar listing dengan detail tanggal, wartawan, judul berita dan waktu</p>
+                            <form action="/print/listing" method="get" target="_blank">
+                                <div class="row g-2 mb-2">
+                                    <div class="col-6">
+                                        <label class="form-label small">Dari Tanggal</label>
+                                        <input type="date" name="tanggal_dari" class="form-control form-control-sm">
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label small">Sampai Tanggal</label>
+                                        <input type="date" name="tanggal_sampai" class="form-control form-control-sm">
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-info w-100">
+                                    <i class="bi bi-printer me-2"></i>Cetak Laporan Listing
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Laporan Kirim Materi -->
+                    <div class="col-md-6 col-lg-4">
+                        <div class="print-card">
+                            <div class="print-card-icon bg-purple-gradient">
+                                <i class="bi bi-send-fill"></i>
+                            </div>
+                            <h6>Laporan Kirim Materi</h6>
+                            <p class="text-muted small">Cetak daftar kirim materi dengan detail tanggal, waktu selesai, waktu kirim dan keterangan</p>
+                            <form action="/print/kirim-materi" method="get" target="_blank">
+                                <div class="row g-2 mb-2">
+                                    <div class="col-6">
+                                        <label class="form-label small">Dari Tanggal</label>
+                                        <input type="date" name="tanggal_dari" class="form-control form-control-sm">
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label small">Sampai Tanggal</label>
+                                        <input type="date" name="tanggal_sampai" class="form-control form-control-sm">
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-secondary w-100">
+                                    <i class="bi bi-printer me-2"></i>Cetak Laporan Kirim Materi
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.print-card {
+    background: white;
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    padding: 20px;
+    height: 100%;
+    transition: all 0.3s ease;
+}
+
+.print-card:hover {
+    border-color: var(--primary-light);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.print-card-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    color: white;
+    margin-bottom: 12px;
+}
+
+.print-card h6 {
+    font-weight: 600;
+    color: var(--primary);
+    margin-bottom: 6px;
+}
+</style>
+{% endblock %}

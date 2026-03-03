@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}Opini{% endblock %}
+{% block page_title %}Data Opini{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item active">Opini</li>
+{% endblock %}
+
+{% block content %}
+<!-- Form Input Opini -->
+<div class="content-card mb-3">
+    <div class="card-header">
+        <h5><i class="bi bi-chat-quote-fill me-2"></i>Input Opini</h5>
+    </div>
+    <div class="card-body">
+        <form action="/opini/tambah" method="post">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-2">
+                    <label class="form-label">Edisi <span class="text-danger">*</span></label>
+                    <input type="text" name="edisi" class="form-control" required placeholder="No. Edisi">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Tanggal <span class="text-danger">*</span></label>
+                    <input type="date" name="tanggal" class="form-control" required id="opini_tanggal">
+                </div>
+                <div class="col-md-1">
+                    <label class="form-label">Hal</label>
+                    <input type="text" name="hal" class="form-control" placeholder="Hal">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Kode <span class="text-danger">*</span></label>
+                    <select name="kode_id" class="form-select" required>
+                        <option value="">-- Pilih Kode --</option>
+                        {% for k in kode_list %}
+                        <option value="{{ k.id }}">{{ k.kode }} - {{ k.keterangan or '' }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Judul Artikel <span class="text-danger">*</span></label>
+                    <input type="text" name="judul_artikel" class="form-control" required placeholder="Judul artikel opini">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Penulis <span class="text-danger">*</span></label>
+                    <select name="penulis_id" class="form-select" required>
+                        <option value="">-- Pilih --</option>
+                        {% for k in karyawan_list %}
+                        <option value="{{ k.id }}">{{ k.nama }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Honor (Rp)</label>
+                    <div class="input-group">
+                        <span class="input-group-text">Rp</span>
+                        <input type="number" name="honor" class="form-control" value="0" min="0" step="1000">
+                    </div>
+                </div>
+                <div class="col-md-10 d-flex justify-content-end">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-2"></i>Simpan Opini
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Tabel Opini -->
+<div class="content-card">
+    <div class="card-header">
+        <h5><i class="bi bi-table me-2"></i>Daftar Opini ({{ opini_list|length }})</h5>
+        <div class="d-flex gap-2">
+            <div class="search-box">
+                <i class="bi bi-search"></i>
+                <input type="text" class="form-control form-control-sm table-search" data-table="tbl-opini" placeholder="Cari...">
+            </div>
+            <a href="/print/opini" target="_blank" class="btn btn-sm btn-outline-light">
+                <i class="bi bi-printer me-1"></i>Print
+            </a>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        {% if opini_list %}
+        <div class="table-responsive">
+            <table class="table table-hover table-striped mb-0" id="tbl-opini">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Edisi</th>
+                        <th>Tanggal</th>
+                        <th>Hal</th>
+                        <th>Kode</th>
+                        <th>Judul Artikel</th>
+                        <th>Penulis</th>
+                        <th>Honor</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for o in opini_list %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td><span class="badge bg-success">{{ o.edisi }}</span></td>
+                        <td>{{ o.tanggal.strftime('%d/%m/%Y') if o.tanggal else '-' }}</td>
+                        <td>{{ o.hal or '-' }}</td>
+                        <td>
+                            {% if o.kode_rel %}
+                            <span class="badge bg-info text-dark">{{ o.kode_rel.kode }}</span>
+                            {% else %}-{% endif %}
+                        </td>
+                        <td style="max-width: 250px;">
+                            <div class="text-truncate" title="{{ o.judul_artikel }}">{{ o.judul_artikel }}</div>
+                        </td>
+                        <td>{{ o.penulis_rel.nama if o.penulis_rel else '-' }}</td>
+                        <td><span class="honor-badge">Rp {{ "{:,.0f}".format(o.honor) }}</span></td>
+                        <td>
+                            <form action="/opini/{{ o.id }}/hapus" method="post" class="d-inline">
+                                <button type="button" class="btn btn-action btn-danger btn-delete" data-name="opini ini" data-bs-toggle="tooltip" title="Hapus">
+                                    <i class="bi bi-trash-fill"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr class="table-dark">
+                        <td colspan="7" class="text-end fw-bold">Total Honor:</td>
+                        <td><span class="honor-badge">Rp {{ "{:,.0f}".format(opini_list | sum(attribute='honor')) }}</span></td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="bi bi-chat-quote"></i>
+            <p>Belum ada data opini. Mulai input opini!</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Set today's date on load
+window.addEventListener('load', function() {
+    const tanggalField = document.getElementById('opini_tanggal');
+    if (!tanggalField.value) {
+        tanggalField.value = new Date().toISOString().split('T')[0];
+    }
+});
+</script>
+{% endblock %}

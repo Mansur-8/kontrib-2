@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block title %}Listing{% endblock %}
+{% block page_title %}Data Listing{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item active">Listing</li>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+    <!-- Form Input Listing -->
+    <div class="col-lg-4">
+        <div class="content-card">
+            <div class="card-header">
+                <h5><i class="bi bi-list-check me-2"></i>Input Listing</h5>
+            </div>
+            <div class="card-body">
+                <form action="/listing/tambah" method="post">
+                    <div class="mb-3">
+                        <label class="form-label">Tanggal <span class="text-danger">*</span></label>
+                        <input type="date" name="tanggal" class="form-control" required id="listing_tanggal">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Wartawan <span class="text-danger">*</span></label>
+                        <select name="wartawan_id" class="form-select" required>
+                            <option value="">-- Pilih Wartawan --</option>
+                            {% for k in karyawan_list %}
+                            <option value="{{ k.id }}">{{ k.nama }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Judul Berita <span class="text-danger">*</span></label>
+                        <input type="text" name="judul_berita" class="form-control" required placeholder="Judul berita listing">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Waktu</label>
+                        <input type="time" name="waktu" class="form-control">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-save me-2"></i>Simpan Listing
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabel Listing -->
+    <div class="col-lg-8">
+        <div class="content-card">
+            <div class="card-header">
+                <h5><i class="bi bi-table me-2"></i>Daftar Listing ({{ listing_list|length }})</h5>
+                <div class="d-flex gap-2">
+                    <div class="search-box">
+                        <i class="bi bi-search"></i>
+                        <input type="text" class="form-control form-control-sm table-search" data-table="tbl-listing" placeholder="Cari...">
+                    </div>
+                    <a href="/print/listing" target="_blank" class="btn btn-sm btn-outline-light">
+                        <i class="bi bi-printer me-1"></i>Print
+                    </a>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                {% if listing_list %}
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped mb-0" id="tbl-listing">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Tanggal</th>
+                                <th>Wartawan</th>
+                                <th>Judul Berita</th>
+                                <th>Waktu</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for l in listing_list %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>{{ l.tanggal.strftime('%d/%m/%Y') if l.tanggal else '-' }}</td>
+                                <td>{{ l.wartawan_rel.nama if l.wartawan_rel else '-' }}</td>
+                                <td style="max-width: 250px;">
+                                    <div class="text-truncate" title="{{ l.judul_berita }}">{{ l.judul_berita }}</div>
+                                </td>
+                                <td>
+                                    {% if l.waktu %}
+                                    <span class="badge bg-info text-dark">
+                                        <i class="bi bi-clock me-1"></i>{{ l.waktu.strftime('%H:%M') }}
+                                    </span>
+                                    {% else %}-{% endif %}
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-1">
+                                        <button class="btn btn-action btn-warning" 
+                                                onclick="openEditListing({{ l.id }}, '{{ l.tanggal }}', {{ l.wartawan_id }}, '{{ l.judul_berita|replace("'", "\\'") }}', '{{ l.waktu.strftime("%H:%M") if l.waktu else "" }}')"
+                                                data-bs-toggle="tooltip" title="Edit">
+                                            <i class="bi bi-pencil-fill"></i>
+                                        </button>
+                                        <form action="/listing/{{ l.id }}/hapus" method="post" class="d-inline">
+                                            <button type="button" class="btn btn-action btn-danger btn-delete" data-name="listing ini" data-bs-toggle="tooltip" title="Hapus">
+                                                <i class="bi bi-trash-fill"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-list-check"></i>
+                    <p>Belum ada data listing. Mulai input listing!</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Edit Listing -->
+<div class="modal fade" id="editListingModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-pencil-fill me-2"></i>Edit Listing</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editListingForm" method="post">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Tanggal <span class="text-danger">*</span></label>
+                        <input type="date" name="tanggal" id="edit_listing_tanggal" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Wartawan <span class="text-danger">*</span></label>
+                        <select name="wartawan_id" id="edit_listing_wartawan" class="form-select" required>
+                            <option value="">-- Pilih Wartawan --</option>
+                            {% for k in karyawan_list %}
+                            <option value="{{ k.id }}">{{ k.nama }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Judul Berita <span class="text-danger">*</span></label>
+                        <input type="text" name="judul_berita" id="edit_listing_judul" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Waktu</label>
+                        <input type="time" name="waktu" id="edit_listing_waktu" class="form-control">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-2"></i>Simpan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+window.addEventListener('load', function() {
+    const tanggalField = document.getElementById('listing_tanggal');
+    if (!tanggalField.value) {
+        tanggalField.value = new Date().toISOString().split('T')[0];
+    }
+});
+
+function openEditListing(id, tanggal, wartawanId, judul, waktu) {
+    document.getElementById('editListingForm').action = `/listing/${id}/edit`;
+    document.getElementById('edit_listing_tanggal').value = tanggal;
+    document.getElementById('edit_listing_wartawan').value = wartawanId;
+    document.getElementById('edit_listing_judul').value = judul;
+    document.getElementById('edit_listing_waktu').value = waktu;
+    new bootstrap.Modal(document.getElementById('editListingModal')).show();
+}
+</script>
+{% endblock %}

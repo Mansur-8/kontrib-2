@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Karyawan{% endblock %}
+{% block page_title %}Edit Karyawan{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="/karyawan">Karyawan</a></li>
+<li class="breadcrumb-item active">Edit</li>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="content-card">
+            <div class="card-header">
+                <h5><i class="bi bi-pencil-fill me-2"></i>Edit Data Karyawan</h5>
+                <a href="/karyawan" class="btn btn-sm btn-light">
+                    <i class="bi bi-arrow-left me-1"></i>Kembali
+                </a>
+            </div>
+            <div class="card-body">
+                <form action="/karyawan/{{ karyawan.id }}/edit" method="post" enctype="multipart/form-data">
+                    <div class="row g-3">
+                        <!-- Foto -->
+                        <div class="col-12 text-center">
+                            {% if karyawan.foto %}
+                            <img id="photo-preview" class="photo-preview" src="/static/{{ karyawan.foto }}" alt="{{ karyawan.nama }}">
+                            {% else %}
+                            <div class="photo-placeholder mx-auto" id="photo-placeholder">
+                                <i class="bi bi-person-fill"></i>
+                            </div>
+                            <img id="photo-preview" class="photo-preview mx-auto d-none" src="" alt="Preview">
+                            {% endif %}
+                            <div class="mt-2">
+                                <label class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-camera me-1"></i>Ganti Foto
+                                    <input type="file" name="foto" accept="image/*" class="d-none" onchange="previewPhoto(this)">
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Nama Lengkap <span class="text-danger">*</span></label>
+                            <input type="text" name="nama" class="form-control" required value="{{ karyawan.nama }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">NIK <span class="text-danger">*</span></label>
+                            <input type="text" name="nik" class="form-control" required value="{{ karyawan.nik }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Jabatan <span class="text-danger">*</span></label>
+                            <input type="text" name="jabatan" class="form-control" required value="{{ karyawan.jabatan }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Divisi/Bagian</label>
+                            <input type="text" name="divisi" class="form-control" value="{{ karyawan.divisi or '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Tempat Lahir</label>
+                            <input type="text" name="tempat_lahir" class="form-control" value="{{ karyawan.tempat_lahir or '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Tanggal Lahir</label>
+                            <input type="date" name="tanggal_lahir" class="form-control" value="{{ karyawan.tanggal_lahir or '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Jenis Kelamin</label>
+                            <select name="jenis_kelamin" class="form-select">
+                                <option value="">-- Pilih --</option>
+                                <option value="Laki-laki" {% if karyawan.jenis_kelamin == 'Laki-laki' %}selected{% endif %}>Laki-laki</option>
+                                <option value="Perempuan" {% if karyawan.jenis_kelamin == 'Perempuan' %}selected{% endif %}>Perempuan</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">No. Telepon</label>
+                            <input type="text" name="no_telp" class="form-control" value="{{ karyawan.no_telp or '' }}">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Alamat</label>
+                            <textarea name="alamat" class="form-control" rows="2">{{ karyawan.alamat or '' }}</textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email</label>
+                            <input type="email" name="email" class="form-control" value="{{ karyawan.email or '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Tanggal Masuk</label>
+                            <input type="date" name="tanggal_masuk" class="form-control" value="{{ karyawan.tanggal_masuk or '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Status</label>
+                            <select name="status" class="form-select">
+                                <option value="Aktif" {% if karyawan.status == 'Aktif' %}selected{% endif %}>Aktif</option>
+                                <option value="Tidak Aktif" {% if karyawan.status == 'Tidak Aktif' %}selected{% endif %}>Tidak Aktif</option>
+                                <option value="Cuti" {% if karyawan.status == 'Cuti' %}selected{% endif %}>Cuti</option>
+                            </select>
+                        </div>
+                        <div class="col-12 d-flex gap-2 mt-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save me-2"></i>Simpan Perubahan
+                            </button>
+                            <a href="/karyawan" class="btn btn-outline-secondary">
+                                <i class="bi bi-x me-1"></i>Batal
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function previewPhoto(input) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const preview = document.getElementById('photo-preview');
+            const placeholder = document.getElementById('photo-placeholder');
+            preview.src = e.target.result;
+            preview.classList.remove('d-none');
+            if (placeholder) placeholder.style.display = 'none';
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+</script>
+{% endblock %}
